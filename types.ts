@@ -1,3 +1,4 @@
+
 export enum PhotoQuality {
   BASIC = 'Basic',
   STANDARD = 'Standard',
@@ -19,15 +20,29 @@ export interface Customer {
   createdAt: string;
 }
 
+export interface FaceData {
+  embedding: number[]; // 128-float vector
+  descriptorStr?: string; // Base64 or stringified
+  box: { x: number; y: number; w: number; h: number };
+}
+
 export interface Photo {
   id: string;
-  url: string; // Original High Res URL
-  previewUrl: string; // Compressed/Watermarked URL
+  eventId: string;
+  url: string; // Original High Res (S3/Local)
+  previewUrl: string; // Compressed/Watermarked
+  thumbnailUrl?: string; // Small grid thumb
   name: string;
+  
+  // Selection State
   isSelected: boolean;
   isFavorite: boolean;
   isRejected: boolean;
   comment?: string;
+
+  // Face AI Data
+  facesDetected: number;
+  faceData?: FaceData[]; // Only loaded for admin analysis
 }
 
 export interface Event {
@@ -41,6 +56,10 @@ export interface Event {
   status: EventStatus;
   createdAt: string;
   photos: Photo[];
+  
+  // Meta
+  coverPhotoUrl?: string;
+  zipUrl?: string; // Link to generated ZIP
 }
 
 export interface StudioProfile {
@@ -65,7 +84,7 @@ export interface AppSettings {
 
 export interface ActivityLog {
   id: string;
-  action: string; // e.g., "Event Created", "Photos Uploaded"
+  action: string;
   description: string;
   timestamp: string;
   type: 'info' | 'success' | 'warning' | 'error';
